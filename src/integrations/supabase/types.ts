@@ -30,6 +30,7 @@ export type Database = {
           updated_at: string
           width: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           alt_text?: string
@@ -83,6 +84,7 @@ export type Database = {
           tone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           category_label?: string
@@ -134,6 +136,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -164,6 +167,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city: string
           created_at?: string
@@ -197,6 +201,7 @@ export type Database = {
           page_no: number
           thumb_url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           edition_id: string
@@ -234,6 +239,7 @@ export type Database = {
           updated_at: string
           youtube_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -263,6 +269,7 @@ export type Database = {
           email: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -291,6 +298,7 @@ export type Database = {
           ticker_seconds: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           breaking_label?: string
           contact_email?: string
@@ -327,6 +335,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -350,6 +359,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -377,6 +387,7 @@ export type Database = {
           updated_at: string
           youtube_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
