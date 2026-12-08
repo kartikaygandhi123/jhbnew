@@ -120,3 +120,43 @@ For FileZilla use [FILEZILLA.md](FILEZILLA.md), encrypted SFTP, separate release
 Troubleshooting: `sudo journalctl -u jhb -n 50 --no-pager`, `sudo nginx -t`, `sudo systemctl status jhb`. A backend mismatch needs matching environment values and a new build; media 503 needs the external storage secret; media 404 means missing object/path; Google failures need provider/callback verification. Keep logs private and do not print credentials.
 
 Before launch, verify real staff create/edit/upload/delete, deep-link refresh, PDFs/images, ads, search, social previews and YouTube cache on the actual VPS. Keep external database/storage backups, monitor resources and test rollback. Credentials, DNS, certificates, provider configuration and service installation cannot live in Git. No traffic capacity/security guarantee is made. See [PORTABILITY-AUDIT.md](PORTABILITY-AUDIT.md) for what was and was not checked.
+
+## POC environment (self-hosted backend, `poc-self-hosted` branch)
+
+The POC is a separate copy of the site for development and testing against the self-hosted backend at `https://poc-api.jaihindbharat.com`. It shares nothing with production.
+
+| | Production (default) | POC |
+| --- | --- | --- |
+| Branch / workflow | `main` / `deploy-vps.yml` | `poc-self-hosted` / `deploy-poc.yml` |
+| Build target | `JHB_BACKEND_TARGET` unset | `JHB_BACKEND_TARGET=poc` |
+| Releases | `/srv/jhb/releases` | `/srv/jhb-poc/releases` |
+| Service / port | `jhb` / 3000 | `jhb-poc` / 3100 |
+| Environment file | `/etc/jhb/site.env` | `/etc/jhb-poc/site.env` |
+| GitHub secrets | existing | `POC_*` in the `poc` environment |
+
+POC environment variables (`/etc/jhb-poc/site.env`, mode `0640`, owner `root:jhb-poc`):
+
+| Variable | Required at | Purpose |
+| --- | --- | --- |
+| `JHB_BACKEND_TARGET=poc` | Build | Selects the POC; anything else builds production |
+| `SUPABASE_URL` | Build + runtime | Must be exactly `https://poc-api.jaihindbharat.com` |
+| `SUPABASE_PUBLISHABLE_KEY` | Build + runtime | Self-hosted anon/publishable key; becomes browser configuration |
+| `SUPABASE_SERVICE_ROLE_KEY` | Runtime only | Self-hosted service-role key for private media; never in the browser or in GitHub |
+| `SITE_ORIGIN` | Runtime | HTTPS address of the POC site |
+
+Safety rules:
+
+- A POC build fails if the URL or key is missing, if the URL is not the self-hosted one, if a `VITE_` override differs, or if the browser key is a service-role key. A production build fails if given the POC URL. The running server also refuses to start serving data if its runtime URL/key differ from the built ones.
+- There is no fallback to production or to the managed database.
+- `deploy-poc.yml` runs only for pushes to `poc-self-hosted`, uses only `POC_*` secrets, and `deploy/activate-poc-release.sh` has the POC path, service and port fixed in the script. `deploy/poc-isolation.test.mjs` runs before every POC build and fails if any production path, service, port or secret appears in the POC files.
+- The workflow only builds and tests until the repository variable `POC_DEPLOY_ENABLED` is set to `true`; without it nothing is uploaded or restarted.
+- Do not run migrations, `migration:external`, seed scripts or imports from the POC workflow. Schema for the self-hosted database is applied manually and separately.
+- Do not merge `deploy-vps.yml` changes from the POC branch, and do not reuse production SSH keys for the POC deployment user.
+
+One-time server setup and verification are listed in the POC hand-over notes; manual build for a check:
+
+```sh
+set -a; . /etc/jhb-poc/site.env; set +a
+JHB_BACKEND_TARGET=poc bun run build:vps
+```
+

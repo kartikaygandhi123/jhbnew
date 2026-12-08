@@ -4,14 +4,12 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import tsConfigPaths from 'vite-tsconfig-paths';
 import { nitro } from 'nitro/vite';
+import { resolveBackendTarget } from './deploy/backend-target';
 
 // Independent production stack; never reads the managed preview .env file.
 export default defineConfig(() => {
-  const url = process.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL'];
-  const key = process.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || process.env['SUPABASE_PUBLISHABLE_KEY'];
-  if (!url || !key) throw new Error('Configure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY before building the VPS release');
-  if (url !== 'https://clivjzpotoiqfwqzwqck.supabase.co') throw new Error('VPS builds must use the existing external backend');
-  if (key.startsWith('sb_secret_')) throw new Error('The browser requires a publishable key, never a private key');
+  // Production stays the default; JHB_BACKEND_TARGET=poc selects only the self-hosted POC backend.
+  const { url, key } = resolveBackendTarget(process.env, 'https://clivjzpotoiqfwqzwqck.supabase.co');
   const origin = process.env['SITE_ORIGIN'];
   if (origin && new URL(origin).protocol !== 'https:') throw new Error('SITE_ORIGIN must use HTTPS');
   return {
