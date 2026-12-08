@@ -149,6 +149,7 @@ Safety rules:
 - A POC build fails if the URL or key is missing, if the URL is not the self-hosted one, if a `VITE_` override differs, or if the browser key is a service-role key. A production build fails if given the POC URL. The running server also refuses to start serving data if its runtime URL/key differ from the built ones.
 - There is no fallback to production or to the managed database.
 - `deploy-poc.yml` runs only for pushes to `poc-self-hosted`, uses only `POC_*` secrets, and `deploy/activate-poc-release.sh` has the POC path, service and port fixed in the script. `deploy/poc-isolation.test.mjs` runs before every POC build and fails if any production path, service, port or secret appears in the POC files.
+- The workflow only builds and tests until the repository variable `POC_DEPLOY_ENABLED` is set to `true`; without it nothing is uploaded or restarted.
 - Do not run migrations, `migration:external`, seed scripts or imports from the POC workflow. Schema for the self-hosted database is applied manually and separately.
 - Do not merge `deploy-vps.yml` changes from the POC branch, and do not reuse production SSH keys for the POC deployment user.
 

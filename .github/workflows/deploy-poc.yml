@@ -34,6 +34,8 @@ jobs:
       - name: Prepare POC release
         run: node scripts/validate-portability.mjs --output && tar -czf /tmp/jhb-poc-release.tgz .output package.json bun.lock deploy/activate-poc-release.sh
       - name: Deploy POC over verified SSH
+        # Approval gate: nothing is uploaded or restarted until the POC_DEPLOY_ENABLED variable is set to true.
+        if: vars.POC_DEPLOY_ENABLED == 'true'
         env:
           POC_VPS_HOST: ${{ secrets.POC_VPS_HOST }}
           POC_VPS_USER: ${{ secrets.POC_VPS_USER }}
