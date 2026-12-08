@@ -25,3 +25,4 @@
 - Admin English view is a display-only translation of known Hindi labels (src/lib/admin-i18n.ts) scoped to the admin root; add new admin labels to that dictionary instead of duplicating components.
 - Article body markup is limited to **bold** and photo-only paragraphs ![caption](url), parsed in src/lib/rich-body.ts, so existing plain bodies keep rendering unchanged.
 - Password changes for other accounts go only through the admin-checked admin_set_password database function; there is no self-service reset.
+- POC releases build only with JHB_BACKEND_TARGET=poc against the self-hosted backend (deploy/backend-target.ts) and deploy only via deploy-poc.yml to /srv/jhb-poc, service jhb-poc, /etc/jhb-poc/site.env and POC_* secrets; never share production paths, service, secrets or data, so POC work cannot reach production.
